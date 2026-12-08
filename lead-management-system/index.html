@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<!-- Lead Management System - CRM (No Database) -->
+<!-- Free Web Development Internship Online Task · Task ID: WD-CRM-002 -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Lead Manager - a front-end Lead Management System (CRM) built with HTML, CSS and JavaScript.">
+  <meta name="theme-color" content="#059669">
+  <title>Lead Management System</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+  <!-- Fonts and icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css"> <!-- Font Awesome 6.5.1, bundled so icons work offline -->
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- =====================================================================
+       LOGIN / REGISTER SCREEN (shown until the user signs in)
+       ===================================================================== -->
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-side">
+      <div class="brand brand-light"><span class="brand-logo"><i class="fa-solid fa-chart-simple"></i></span> Lead<b>Manager</b></div>
+      <h1>Every lead, every follow-up, in one place.</h1>
+      <p>Capture leads, move them through your pipeline and turn them into customers.</p>
+      <ul class="auth-points">
+        <li><i class="fa-solid fa-table-columns"></i> Kanban pipeline with drag and drop</li>
+        <li><i class="fa-solid fa-calendar-check"></i> Follow-up scheduler with reminders</li>
+        <li><i class="fa-solid fa-chart-pie"></i> Source and conversion reports</li>
+      </ul>
+      <div class="auth-pipeline" aria-hidden="true">
+        <span style="--w:100%">New</span><span style="--w:78%">Contacted</span><span style="--w:55%">Qualified</span><span style="--w:34%">Converted</span>
+      </div>
+    </div>
+
+    <div class="auth-main">
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist">
+          <button class="auth-tab active" data-auth-tab="login" role="tab">Sign in</button>
+          <button class="auth-tab" data-auth-tab="register" role="tab">Create account</button>
+        </div>
+
+        <!-- Login form -->
+        <form id="loginForm" class="auth-form" novalidate>
+          <h2>Welcome back</h2>
+          <p class="muted">Sign in to your sales workspace.</p>
+          <label class="field">
+            <span>Email</span>
+            <input type="email" id="loginEmail" autocomplete="username" placeholder="you@company.com" required>
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <div class="input-icon-right">
+              <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Your password" required>
+              <button type="button" class="pw-toggle" data-pw-toggle="loginPassword" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+            </div>
+          </label>
+          <label class="check"><input type="checkbox" id="rememberMe" checked> Keep me signed in</label>
+          <p class="form-error" id="loginError" role="alert"></p>
+          <button type="submit" class="btn btn-primary btn-block">Sign in <i class="fa-solid fa-arrow-right"></i></button>
+          <div class="demo-box">
+            <b>Demo accounts</b>
+            <button type="button" class="demo-fill" data-demo="admin@leadmanager.com|admin123">Sales Manager · admin@leadmanager.com / admin123</button>
+            <button type="button" class="demo-fill" data-demo="arjun@leadmanager.com|sales123">Sales Executive · arjun@leadmanager.com / sales123</button>
+          </div>
+        </form>
+
+        <!-- Register form -->
+        <form id="registerForm" class="auth-form hidden" novalidate>
+          <h2>Create your account</h2>
+          <p class="muted">Join your team's workspace in a few seconds.</p>
+          <label class="field"><span>Full name</span><input type="text" id="regName" placeholder="e.g. Meera Iyer" required></label>
+          <label class="field"><span>Email</span><input type="email" id="regEmail" placeholder="you@company.com" required></label>
+          <div class="field-row">
+            <label class="field"><span>Password</span><input type="password" id="regPassword" placeholder="Min. 6 characters" required></label>
+            <label class="field"><span>Confirm</span><input type="password" id="regConfirm" placeholder="Repeat password" required></label>
+          </div>
+          <label class="field">
+            <span>Role</span>
+            <select id="regRole">
+              <option>Sales Executive</option>
+              <option>Sales Manager</option>
+              <option>Business Development</option>
+            </select>
+          </label>
+          <p class="form-error" id="registerError" role="alert"></p>
+          <button type="submit" class="btn btn-primary btn-block">Create account</button>
+        </form>
+      </div>
+      <p class="auth-foot">Lead Management System · WD-CRM-002 · Data Alcott Systems internship task</p>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MAIN APPLICATION (hidden until login)
+       ===================================================================== -->
+  <div class="app hidden" id="app">
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="brand"><span class="brand-logo"><i class="fa-solid fa-chart-simple"></i></span> Lead<b>Manager</b></div>
+
+      <p class="nav-label">Workspace</p>
+      <ul class="nav-links">
+        <li><a href="#dashboard" data-page="dashboard"><i class="fa-solid fa-gauge-high"></i> Dashboard</a></li>
+        <li><a href="#leads" data-page="leads"><i class="fa-solid fa-address-book"></i> Leads <span class="nav-count" id="navLeadCount">0</span></a></li>
+        <li><a href="#add-lead" data-page="add-lead"><i class="fa-solid fa-user-plus"></i> Add Lead</a></li>
+        <li><a href="#kanban" data-page="kanban"><i class="fa-solid fa-table-columns"></i> Kanban Board</a></li>
+        <li><a href="#followups" data-page="followups"><i class="fa-solid fa-calendar-check"></i> Follow-ups <span class="nav-count warn" id="navFollowCount">0</span></a></li>
+        <li><a href="#customers" data-page="customers"><i class="fa-solid fa-handshake"></i> Customers</a></li>
+        <li><a href="#reports" data-page="reports"><i class="fa-solid fa-chart-pie"></i> Reports</a></li>
+      </ul>
+
+      <p class="nav-label">Account</p>
+      <ul class="nav-links">
+        <li><a href="#profile" data-page="profile"><i class="fa-solid fa-users-gear"></i> Profile &amp; Team</a></li>
+      </ul>
+
+      <div class="sidebar-foot">
+        <div class="user-chip" id="sidebarUser"></div>
+        <button class="icon-btn" id="logoutBtn" title="Sign out" aria-label="Sign out"><i class="fa-solid fa-right-from-bracket"></i></button>
+      </div>
+    </nav>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- Top Bar -->
+      <header class="top-bar">
+        <button class="icon-btn hamburger" id="menuBtn" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
+        <div class="page-heading">
+          <h1 id="pageTitle">Dashboard</h1>
+          <p id="pageSubtitle" class="muted">Overview</p>
+        </div>
+
+        <div class="global-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="search" id="globalSearch" placeholder="Search leads, companies, emails..." autocomplete="off" aria-label="Search leads">
+          <div class="search-results" id="searchResults"></div>
+        </div>
+
+        <div class="top-actions">
+          <a href="#add-lead" class="btn btn-primary btn-sm hide-sm"><i class="fa-solid fa-plus"></i> New lead</a>
+          <div class="notif-wrap">
+            <button class="icon-btn" id="notifBtn" aria-label="Notifications"><i class="fa-regular fa-bell"></i><span class="badge-dot" id="notifCount"></span></button>
+            <div class="dropdown notif-menu" id="notifMenu"></div>
+          </div>
+          <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Dark mode"><i class="fa-regular fa-moon"></i></button>
+          <a href="#profile" class="avatar-btn" id="topAvatar" aria-label="My profile"></a>
+        </div>
+      </header>
+
+      <!-- Dashboard -->
+      <section id="dashboard" class="page" data-title="Dashboard">
+        <div class="welcome">
+          <div>
+            <h2 id="welcomeText">Good day</h2>
+            <p class="muted" id="welcomeSub"></p>
+          </div>
+          <div class="welcome-actions">
+            <a href="#followups" class="btn btn-light"><i class="fa-solid fa-calendar-day"></i> Today's follow-ups</a>
+            <a href="#add-lead" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add lead</a>
+          </div>
+        </div>
+        <div class="stat-grid" id="statGrid"></div>
+        <div class="grid-2-1">
+          <div class="card">
+            <div class="card-head"><h3>Pipeline overview</h3><a href="#kanban" class="link">Open board <i class="fa-solid fa-arrow-right"></i></a></div>
+            <div id="pipelineFunnel"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Leads by status</h3></div>
+            <div id="statusDonut"></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>New leads per week</h3><span class="muted small">Last 8 weeks</span></div>
+            <div id="trendChart"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Conversion rate by source</h3></div>
+            <div id="sourceConversion"></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>Upcoming follow-ups</h3><a href="#followups" class="link">View all</a></div>
+            <div id="dashFollowups"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Recent activity</h3></div>
+            <div id="dashActivity"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Hot leads</h3><span class="muted small">Highest lead score, still open</span></div>
+          <div id="hotLeads"></div>
+        </div>
+      </section>
+
+      <!-- Leads -->
+      <section id="leads" class="page" data-title="Leads">
+        <div class="card">
+          <div class="toolbar">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="search" id="leadSearch" placeholder="Search name, company, email, phone">
+            </div>
+            <select id="filterStatus" aria-label="Filter by status"><option value="">All statuses</option></select>
+            <select id="filterSource" aria-label="Filter by source"><option value="">All sources</option></select>
+            <select id="filterOwner" aria-label="Filter by owner"><option value="">All owners</option></select>
+            <select id="filterScore" aria-label="Filter by score">
+              <option value="">Any score</option>
+              <option value="hot">Hot (70+)</option>
+              <option value="warm">Warm (40-69)</option>
+              <option value="cold">Cold (below 40)</option>
+            </select>
+            <div class="toolbar-right">
+              <button class="btn btn-light" id="clearFilters"><i class="fa-solid fa-filter-circle-xmark"></i> Clear</button>
+              <button class="btn btn-light" id="exportLeads"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+              <a href="#add-lead" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add lead</a>
+            </div>
+          </div>
+          <div class="status-pills" id="statusPills"></div>
+          <div class="bulk-bar hidden" id="bulkBar">
+            <span id="bulkCount">0 selected</span>
+            <select id="bulkStatus" aria-label="Change status of selected"><option value="">Change status...</option></select>
+            <button class="btn btn-sm btn-danger-light" id="bulkDelete"><i class="fa-solid fa-trash"></i> Delete</button>
+          </div>
+          <div class="table-wrap">
+            <table class="table" id="leadTable">
+              <thead>
+                <tr>
+                  <th class="col-check"><input type="checkbox" id="checkAll" aria-label="Select all"></th>
+                  <th data-sort="name" class="sortable">Lead</th>
+                  <th data-sort="company" class="sortable">Company</th>
+                  <th data-sort="source" class="sortable hide-md">Source</th>
+                  <th data-sort="status" class="sortable">Status</th>
+                  <th data-sort="score" class="sortable">Score</th>
+                  <th data-sort="value" class="sortable hide-md">Value</th>
+                  <th data-sort="created_at" class="sortable hide-md">Created</th>
+                  <th class="col-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="leadTbody"></tbody>
+            </table>
+          </div>
+          <div class="table-foot">
+            <span class="muted small" id="leadCountText"></span>
+            <div class="pager" id="pager"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Add / Edit Lead -->
+      <section id="add-lead" class="page" data-title="Add Lead">
+        <form class="card form-card" id="leadForm" novalidate>
+          <input type="hidden" id="leadId">
+          <div class="form-section">
+            <h3><i class="fa-solid fa-id-card"></i> Contact details</h3>
+            <div class="form-grid">
+              <label class="field"><span>Full name <em>*</em></span><input type="text" id="fName" placeholder="e.g. Rohan Kapoor" required><small class="err"></small></label>
+              <label class="field"><span>Email <em>*</em></span><input type="email" id="fEmail" placeholder="name@company.com" required><small class="err"></small></label>
+              <label class="field"><span>Phone <em>*</em></span><input type="tel" id="fPhone" placeholder="+91 98400 12345" required><small class="err"></small></label>
+              <label class="field"><span>Job title</span><input type="text" id="fTitle" placeholder="e.g. Operations Head"></label>
+              <label class="field"><span>Company <em>*</em></span><input type="text" id="fCompany" placeholder="Company name" required><small class="err"></small></label>
+              <label class="field"><span>City</span><input type="text" id="fCity" placeholder="e.g. Chennai"></label>
+            </div>
+          </div>
+          <div class="form-section">
+            <h3><i class="fa-solid fa-bullseye"></i> Lead information</h3>
+            <div class="form-grid">
+              <label class="field"><span>Lead source <em>*</em></span><select id="fSource" required></select></label>
+              <label class="field"><span>Status</span><select id="fStatus"></select></label>
+              <label class="field"><span>Estimated deal value (₹)</span><input type="number" id="fValue" min="0" step="1000" placeholder="e.g. 150000"><small class="err"></small></label>
+              <label class="field"><span>Assigned to</span><select id="fOwner"></select></label>
+              <label class="field"><span>Interested in</span>
+                <select id="fInterest">
+                  <option>Starter plan</option><option>Business plan</option><option>Enterprise plan</option><option>Custom solution</option>
+                </select>
+              </label>
+              <label class="field"><span>Priority</span>
+                <select id="fPriority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select>
+              </label>
+            </div>
+            <label class="field"><span>Notes</span><textarea id="fNotes" rows="3" placeholder="What does the lead need? Budget, timeline, decision makers..."></textarea></label>
+            <label class="check" id="fFollowWrap"><input type="checkbox" id="fFollow"> Schedule a first follow-up call for tomorrow at 11:00</label>
+          </div>
+          <div class="form-actions">
+            <p class="muted small"><em class="req">*</em> required fields</p>
+            <div>
+              <button type="button" class="btn btn-light" id="cancelLead">Cancel</button>
+              <button type="submit" class="btn btn-primary" id="saveLeadBtn"><i class="fa-solid fa-check"></i> Save lead</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Lead Detail -->
+      <section id="lead-detail" class="page" data-title="Lead Detail">
+        <div id="leadDetail"></div>
+      </section>
+
+      <!-- Kanban Board -->
+      <section id="kanban" class="page" data-title="Kanban Board">
+        <div class="kanban-toolbar">
+          <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="kanbanSearch" placeholder="Filter cards"></div>
+          <select id="kanbanOwner" aria-label="Filter by owner"><option value="">Everyone's leads</option></select>
+          <p class="muted small hide-sm"><i class="fa-solid fa-hand-pointer"></i> Drag a card to another column to change its status.</p>
+        </div>
+        <div class="kanban" id="kanbanBoard"></div>
+      </section>
+
+      <!-- Follow-ups -->
+      <section id="followups" class="page" data-title="Follow-ups">
+        <div class="grid-1-2">
+          <div>
+            <form class="card" id="followForm" novalidate>
+              <div class="card-head"><h3>Schedule a follow-up</h3></div>
+              <label class="field"><span>Lead <em>*</em></span><select id="fuLead" required></select></label>
+              <div class="field-row">
+                <label class="field"><span>Date <em>*</em></span><input type="date" id="fuDate" required></label>
+                <label class="field"><span>Time</span><input type="time" id="fuTime" value="11:00"></label>
+              </div>
+              <label class="field"><span>Type</span>
+                <select id="fuType"><option>Call</option><option>Email</option><option>Meeting</option><option>WhatsApp</option><option>Demo</option></select>
+              </label>
+              <label class="field"><span>Notes</span><textarea id="fuNotes" rows="2" placeholder="What should be discussed?"></textarea></label>
+              <p class="form-error" id="fuError"></p>
+              <button class="btn btn-primary btn-block" type="submit"><i class="fa-solid fa-calendar-plus"></i> Schedule</button>
+            </form>
+            <div class="card">
+              <div class="card-head">
+                <button class="icon-btn" id="calPrev" aria-label="Previous month"><i class="fa-solid fa-chevron-left"></i></button>
+                <h3 id="calTitle">Month</h3>
+                <button class="icon-btn" id="calNext" aria-label="Next month"><i class="fa-solid fa-chevron-right"></i></button>
+              </div>
+              <div class="calendar" id="calendar"></div>
+              <p class="muted small cal-hint" id="calHint">Click a date to see its follow-ups.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div class="seg" id="fuTabs">
+                <button data-fu="upcoming" class="active">Upcoming</button>
+                <button data-fu="overdue">Overdue</button>
+                <button data-fu="done">Completed</button>
+                <button data-fu="all">All</button>
+              </div>
+            </div>
+            <div id="followList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Customers (converted leads) -->
+      <section id="customers" class="page" data-title="Customers">
+        <div class="stat-grid stat-grid-3" id="customerStats"></div>
+        <div class="card">
+          <div class="toolbar">
+            <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="customerSearch" placeholder="Search customers"></div>
+            <div class="toolbar-right"><button class="btn btn-light" id="exportCustomers"><i class="fa-solid fa-file-csv"></i> Export CSV</button></div>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Customer</th><th>Company</th><th class="hide-md">Plan</th><th>Deal value</th><th class="hide-md">Source</th><th class="hide-md">Converted</th><th class="hide-md">Days to close</th><th class="col-actions"></th></tr></thead>
+              <tbody id="customerTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Reports -->
+      <section id="reports" class="page" data-title="Reports">
+        <div class="toolbar report-toolbar">
+          <div class="seg" id="rangeTabs">
+            <button data-range="30">30 days</button>
+            <button data-range="90">90 days</button>
+            <button data-range="180">6 months</button>
+            <button data-range="all" class="active">All time</button>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-light" id="exportReport"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+            <button class="btn btn-light" id="printReport"><i class="fa-solid fa-print"></i> Print / PDF</button>
+          </div>
+        </div>
+        <div class="stat-grid" id="reportStats"></div>
+        <div class="grid-2">
+          <div class="card"><div class="card-head"><h3>Lead source analysis</h3></div><div id="sourceTable"></div></div>
+          <div class="card"><div class="card-head"><h3>Leads by source</h3></div><div id="sourceBars"></div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-head"><h3>Status report</h3></div><div id="statusReport"></div></div>
+          <div class="card"><div class="card-head"><h3>Monthly leads vs conversions</h3></div><div id="monthlyChart"></div></div>
+        </div>
+        <div class="card"><div class="card-head"><h3>Team performance</h3></div><div id="teamTable"></div></div>
+        <div class="card"><div class="card-head"><h3>Lost lead reasons</h3></div><div id="lostReasons"></div></div>
+      </section>
+
+      <!-- Profile & Team (User Management) -->
+      <section id="profile" class="page" data-title="Profile & Team">
+        <div class="grid-1-2">
+          <div>
+            <div class="card profile-card" id="profileCard"></div>
+            <div class="card">
+              <div class="card-head"><h3>Settings</h3></div>
+              <div class="setting-row"><div><b>Dark mode</b><p class="muted small">Easier on the eyes at night</p></div><label class="switch"><input type="checkbox" id="darkSwitch"><span></span></label></div>
+              <div class="setting-row"><div><b>Reset demo data</b><p class="muted small">Restore the original sample leads</p></div><button class="btn btn-sm btn-light" id="resetData">Reset</button></div>
+              <div class="setting-row"><div><b>Export everything</b><p class="muted small">Download all data as a JSON backup</p></div><button class="btn btn-sm btn-light" id="backupData">Download</button></div>
+            </div>
+          </div>
+          <div>
+            <form class="card" id="profileForm" novalidate>
+              <div class="card-head"><h3>Edit profile</h3></div>
+              <div class="form-grid">
+                <label class="field"><span>Full name</span><input type="text" id="pName" required></label>
+                <label class="field"><span>Email</span><input type="email" id="pEmail" disabled></label>
+                <label class="field"><span>Phone</span><input type="tel" id="pPhone"></label>
+                <label class="field"><span>Role</span><select id="pRole"><option>Sales Executive</option><option>Sales Manager</option><option>Business Development</option></select></label>
+                <label class="field"><span>Monthly target (₹)</span><input type="number" id="pTarget" min="0" step="10000"></label>
+                <label class="field"><span>City</span><input type="text" id="pCity"></label>
+              </div>
+              <div class="form-actions"><span></span><button class="btn btn-primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> Save profile</button></div>
+            </form>
+            <form class="card" id="passwordForm" novalidate>
+              <div class="card-head"><h3>Change password</h3></div>
+              <div class="form-grid form-grid-3">
+                <label class="field"><span>Current</span><input type="password" id="pwOld" autocomplete="current-password"></label>
+                <label class="field"><span>New</span><input type="password" id="pwNew" autocomplete="new-password"></label>
+                <label class="field"><span>Confirm new</span><input type="password" id="pwConfirm" autocomplete="new-password"></label>
+              </div>
+              <p class="form-error" id="pwError"></p>
+              <div class="form-actions"><span></span><button class="btn btn-light" type="submit">Update password</button></div>
+            </form>
+            <div class="card">
+              <div class="card-head"><h3>Team members</h3><span class="muted small">Everyone who has an account</span></div>
+              <div id="teamList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="app-footer">Lead Manager · Lead Management System (WD-CRM-002) · Built with HTML, CSS &amp; JavaScript</footer>
+    </main>
+  </div>
+
+  <!-- Modal (content is filled by JavaScript) -->
+  <div class="modal-backdrop hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head"><h3 id="modalTitle"></h3><button class="icon-btn" data-close-modal aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <!-- Toast messages -->
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <!-- Scripts: order matters (helpers -> data -> charts -> auth -> app) -->
+  <script src="js/utils.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>
