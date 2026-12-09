@@ -11,7 +11,7 @@ Lead Manager is a lead management web app for sales teams, built with **HTML5, C
 | **Internship** | Free Web Development Internship Online |
 | **Task link** | https://www.freeinternships.in/blog/ |
 | **Live website** | https://mahashreeramesh-netizen.github.io/Lead-Management-System/ |
-| **Demo video (YouTube)** | _add your YouTube link here_ |
+| **Demo video (YouTube)** | https://youtu.be/EssiyRQKNHs |
 | **Database** | Not required (JavaScript + localStorage) |
 
 ---
